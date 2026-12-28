@@ -1,4 +1,4 @@
-import './styles/tailwind.css';
+import './styles/portfolio.css';
 import PortfolioPage from './features/portfolio/pages/PortfolioPage';
 
 function App() {

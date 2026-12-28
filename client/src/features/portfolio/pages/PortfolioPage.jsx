@@ -1,88 +1,51 @@
-import { motion } from 'framer-motion';
-import { Container, Box, Typography } from '@mui/material';
-import {
-  ProfileHeader,
-  AboutSection,
-  ExperienceTimeline,
-  TechStack,
-  ProjectsSection,
-  CertificationsSection,
-  RecommendationsSection,
-  SocialLinks,
-  GallerySection,
-  FloatingChat,
-} from '../components';
-import { portfolioData } from '../../../data/portfolioData';
+import { useState } from 'react';
+import { person, services } from '../../../data/portfolioData';
+import About from '../components/About';
+import Contact from '../components/Contact';
+import DotSign from '../components/DotSign';
+import Experience from '../components/Experience';
+import Header from '../components/Header';
+import Hero from '../components/Hero';
+import Projects from '../components/Projects';
+import { Certificates, Skills } from '../components/Skills';
+import Services from '../components/Services';
+
+const closing = [person.name.toUpperCase()];
+const starters = services.map((s) => s.ask);
 
 const PortfolioPage = () => {
+  const [need, setNeed] = useState('');
+
+  /* Puts the chosen service in the request form without losing anything already typed. */
+  const startRequest = (ask) => {
+    const typed = need.split('\n').filter((line) => !starters.includes(line.trim())).join('\n').trim();
+    setNeed(typed ? `${ask}\n${typed}` : `${ask}\n`);
+    document.getElementById('contact').scrollIntoView();
+    document.getElementById('need').focus({ preventScroll: true });
+  };
+
   return (
-    <Box
-      sx={{
-        minHeight: '100vh',
-        background: '#fafafa',
-      }}
-    >
-      {/* Main Content */}
-      <Container maxWidth="md" sx={{ py: { xs: 4, sm: 6, md: 8 } }}>
-        {/* Profile Header */}
-        <ProfileHeader data={portfolioData} />
-
-        {/* Main Grid Layout */}
-        <Box
-          sx={{
-            mt: { xs: 4, sm: 5 },
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 0,
-          }}
-        >
-          {/* Stacked Sections with Connected Borders */}
-          <AboutSection bio={portfolioData.personal.bio} />
-          <ExperienceTimeline experience={portfolioData.experience} />
-          <TechStack techStack={portfolioData.techStack} />
-          <CertificationsSection certifications={portfolioData.certifications} />
-          {portfolioData.recommendations.length > 0 && (
-            <RecommendationsSection recommendations={portfolioData.recommendations} />
-          )}
-          <ProjectsSection projects={portfolioData.projects} />
-          <SocialLinks data={portfolioData} />
-          <GallerySection gallery={portfolioData.gallery} />
-        </Box>
-
-        {/* Footer */}
-        <motion.footer
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-        >
-          <Box
-            sx={{
-              mt: 0,
-              py: 4,
-              border: '2px solid',
-              borderTop: 'none',
-              borderColor: '#1a1a1a',
-              background: '#ffffff',
-            }}
-          >
-            <Typography
-              variant="caption"
-              sx={{
-                display: 'block',
-                textAlign: 'center',
-                color: 'text.secondary',
-                fontWeight: 500,
-              }}
-            >
-              © {new Date().getFullYear()} {portfolioData.personal.name}
-            </Typography>
-          </Box>
-        </motion.footer>
-      </Container>
-
-      {/* Floating Chat Button */}
-      <FloatingChat />
-    </Box>
+    <div id="top">
+      <a className="skip" href="#main">Skip to content</a>
+      <Header />
+      <main id="main">
+        <Hero />
+        <About />
+        <Services onStart={startRequest} />
+        <Projects />
+        <Experience />
+        <Skills />
+        <Certificates />
+        <Contact need={need} setNeed={setNeed} />
+      </main>
+      <footer>
+        <DotSign words={closing} />
+        <div className="wrap">
+          <p>© {new Date().getFullYear()} {person.name}</p>
+          <a href="#top">Back to top</a>
+        </div>
+      </footer>
+    </div>
   );
 };
 
